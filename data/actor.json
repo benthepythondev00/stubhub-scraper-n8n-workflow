@@ -1,0 +1,36 @@
+{
+  "actor": "benthepythondev/stubhub-scraper",
+  "actor_id": "m1y5r3vTuVeoUf2nJ",
+  "name": "stubhub-scraper",
+  "title": "StubHub Event & Ticket Scraper",
+  "description": "Scrape event listings from StubHub - the largest ticket marketplace. Extract MLB, NBA, NFL, NHL games, concerts, theater, Broadway & more. Get event names, dates, venues, locations, and ticket URLs. Supports 20+ categories with search and pagination.",
+  "categories": [
+    "AUTOMATION",
+    "DEVELOPER_TOOLS",
+    "OTHER"
+  ],
+  "store_url": "https://apify.com/benthepythondev/stubhub-scraper",
+  "markdown_url": "https://apify.com/benthepythondev/stubhub-scraper.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/stubhub-scraper",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "price_usd": 5e-05,
+      "title": "Actor Start",
+      "is_one_time": true
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "price_usd": 0.003,
+      "title": "result",
+      "is_one_time": false
+    }
+  ],
+  "upcoming_pricing": null,
+  "stats": {
+    "total_runs": 777,
+    "total_users": 64,
+    "monthly_users": 1
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~stubhub-scraper"
+}

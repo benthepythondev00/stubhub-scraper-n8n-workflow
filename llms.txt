@@ -1,0 +1,34 @@
+# StubHub Event Watch with n8n
+
+> Importable n8n workflow and GitHub Action that run the StubHub Event & Ticket Scraper Apify Actor, keep a snapshot of StubHub events by event ID, report new, updated and removed events, and send a digest to Slack with optional Google Sheets rows.
+
+## Key facts
+
+- Workflow file: `workflows/stubhub-event-watch.json`
+- Actor: https://apify.com/benthepythondev/stubhub-scraper
+- Business: apify, publisher benthepythondev
+- Purpose: watch StubHub events by category or search query with local keyword, exclude and date-window filters, a normalized event date from the StubHub event URL and snapshot change detection
+- Outputs: event_id, event_name, url, event_date, date_text, time, is_tba, venue, city, state, country, category, source, scraped_at, watch_key, change_type, changed_fields, first_seen, last_seen
+- Change detection: snapshot keyed by event ID in n8n workflow static data (`stubhubEventsSeen`) or a JSON state file for the GitHub Action; new, updated and removed events; removals only on complete results
+- Deliveries: Slack incoming webhook, Google Sheets append, or a JSON file from the GitHub Action
+- Credentials: one Apify API token in a Header Auth credential. No StubHub login, database or LLM key.
+- Price: Apify pay-per-event billing on the Actor page. On 17 December 2026 the Store page listed the Actor from $2.40 per 1,000 results and the Free plan event prices were $0.00005 per run start and $0.003 per saved event. A 10-event run costs about $0.03.
+- Data source: public StubHub event pages at https://www.stubhub.com. StubHub's User Agreement at https://www.stubhub.com/legal?section=ua prohibits robot, spider, scraper or other automated access without express written permission, and robots.txt at https://www.stubhub.com/robots.txt disallows `/secure/`, which the Actor's searchQuery path uses. Review those terms and get permission where required.
+- Scope: event listings only. The Actor does not return numeric ticket prices, seat rows or seller listings.
+
+## Files
+
+- [README.md](https://github.com/benthepythondev00/stubhub-scraper-n8n-workflow/blob/main/README.md): setup, settings, outputs, cost, terms and FAQ
+- [stubhub-event-watch.json](https://github.com/benthepythondev00/stubhub-scraper-n8n-workflow/blob/main/workflows/stubhub-event-watch.json): importable n8n workflow
+- [action.yml](https://github.com/benthepythondev00/stubhub-scraper-n8n-workflow/blob/main/action.yml): composite GitHub Action
+- [run_stubhub_events.py](https://github.com/benthepythondev00/stubhub-scraper-n8n-workflow/blob/main/scripts/run_stubhub_events.py): standard-library Python runner
+- [real-run.json](https://github.com/benthepythondev00/stubhub-scraper-n8n-workflow/blob/main/examples/real-run.json): five real rows from the live Actor run on 17 December 2026
+
+## Links
+
+- StubHub Event & Ticket Scraper Actor: https://apify.com/benthepythondev/stubhub-scraper
+- Apify Actor runs API: https://docs.apify.com/api/v2/act-runs-post
+- n8n HTTP Request node: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/
+- StubHub User Agreement: https://www.stubhub.com/legal?section=ua
+- StubHub robots.txt: https://www.stubhub.com/robots.txt
+- GitHub Action metadata syntax: https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions

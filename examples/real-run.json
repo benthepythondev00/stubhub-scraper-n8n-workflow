@@ -1,0 +1,97 @@
+[
+  {
+    "event_name": "Thu\nPhiladelphia Phillies at Washington Nationals (Home Opener)",
+    "url": "https://www.stubhub.com/washington-nationals-washington-tickets-3-25-2027/event/161965326/?backUrl=%2Fmlb-tickets%2Fgrouping%2F81&lt=39.047&lg=-77.49",
+    "date": {
+      "text": "Mar 25",
+      "month": 3,
+      "day": 25,
+      "year": 2026,
+      "time": "4:05 PM",
+      "is_tba": false
+    },
+    "venue": null,
+    "city": null,
+    "state": null,
+    "country": "USA",
+    "category": "mlb",
+    "source": "stubhub",
+    "scraped_at": "2026-12-17T19:14:31.201220"
+  },
+  {
+    "event_name": "Sat\nPhiladelphia Phillies at Washington Nationals",
+    "url": "https://www.stubhub.com/washington-nationals-washington-tickets-3-27-2027/event/161965343/?backUrl=%2Fmlb-tickets%2Fgrouping%2F81&lt=39.047&lg=-77.49",
+    "date": {
+      "text": "Mar 27",
+      "month": 3,
+      "day": 27,
+      "year": 2026,
+      "time": "4:05 PM",
+      "is_tba": false
+    },
+    "venue": null,
+    "city": null,
+    "state": null,
+    "country": "USA",
+    "category": "mlb",
+    "source": "stubhub",
+    "scraped_at": "2026-12-17T19:14:31.463107"
+  },
+  {
+    "event_name": "Sun\nPhiladelphia Phillies at Washington Nationals",
+    "url": "https://www.stubhub.com/washington-nationals-washington-tickets-3-28-2027/event/161965329/?backUrl=%2Fmlb-tickets%2Fgrouping%2F81&lt=39.047&lg=-77.49",
+    "date": {
+      "text": "Mar 28",
+      "month": 3,
+      "day": 28,
+      "year": 2026,
+      "time": "1:35 PM",
+      "is_tba": false
+    },
+    "venue": null,
+    "city": null,
+    "state": null,
+    "country": "USA",
+    "category": "mlb",
+    "source": "stubhub",
+    "scraped_at": "2026-12-17T19:14:31.499644"
+  },
+  {
+    "event_name": "Mon\nToronto Blue Jays at Baltimore Orioles (Home Opener)",
+    "url": "https://www.stubhub.com/baltimore-orioles-baltimore-tickets-3-29-2027/event/161818832/?backUrl=%2Fmlb-tickets%2Fgrouping%2F81&lt=39.047&lg=-77.49",
+    "date": {
+      "text": "Mar 29",
+      "month": 3,
+      "day": 29,
+      "year": 2026,
+      "time": "3:05 PM",
+      "is_tba": false
+    },
+    "venue": null,
+    "city": null,
+    "state": null,
+    "country": "USA",
+    "category": "mlb",
+    "source": "stubhub",
+    "scraped_at": "2026-12-17T19:14:31.524449"
+  },
+  {
+    "event_name": "Mon\nNew York Mets at Washington Nationals",
+    "url": "https://www.stubhub.com/washington-nationals-washington-tickets-3-29-2027/event/161965362/?backUrl=%2Fmlb-tickets%2Fgrouping%2F81&lt=39.047&lg=-77.49",
+    "date": {
+      "text": "Mar 29",
+      "month": 3,
+      "day": 29,
+      "year": 2026,
+      "time": "6:45 PM",
+      "is_tba": false
+    },
+    "venue": null,
+    "city": null,
+    "state": null,
+    "country": "USA",
+    "category": "mlb",
+    "source": "stubhub",
+    "scraped_at": "2026-12-17T19:14:31.577462"
+  }
+]

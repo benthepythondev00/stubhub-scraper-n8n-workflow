@@ -1,0 +1,95 @@
+name: StubHub Event Scraper
+description: Run the StubHub Event & Ticket Scraper Apify Actor and save event rows plus a plain-text digest for new, updated or removed StubHub events.
+author: benthepythondev
+branding:
+  icon: calendar
+  color: yellow
+inputs:
+  apify_token:
+    description: Apify API token with permission to run Actors.
+    required: true
+  category:
+    description: StubHub category such as "mlb", "nba", "concerts" or "theater". Leave empty with no search_query to read the default concerts category.
+    required: false
+    default: mlb
+  search_query:
+    description: Team, artist or event search such as "New York Yankees" or "Coldplay". Takes priority over category.
+    required: false
+    default: ''
+  location:
+    description: Optional city or region filter passed to the Actor, such as "New York".
+    required: false
+    default: ''
+  max_items:
+    description: Maximum events returned by the Actor (1 to 1000).
+    required: false
+    default: '10'
+  max_pages:
+    description: Maximum StubHub pages the Actor crawls (1 to 20).
+    required: false
+    default: '1'
+  include_sold_out:
+    description: Set true to keep events with no available tickets.
+    required: false
+    default: 'false'
+  keyword_filter:
+    description: Optional comma-separated local include filter matched against event name, venue, city, state and category.
+    required: false
+    default: ''
+  exclude_keyword:
+    description: Optional comma-separated local exclude filter matched against event name, venue, city and state.
+    required: false
+    default: ''
+  within_days:
+    description: Optional local date window in days from today. 0 keeps every returned event.
+    required: false
+    default: '0'
+  state_file:
+    description: JSON file storing seen event snapshots so later runs report only new, updated or removed events. Leave empty to report every event as new.
+    required: false
+    default: stubhub-events-state.json
+  output_path:
+    description: File path for the JSON array of changed event rows.
+    required: false
+    default: stubhub-events.json
+outputs:
+  count:
+    description: Number of new, updated or removed event rows returned.
+    value: ${{ steps.run.outputs.count }}
+  new_count:
+    description: Number of events seen for the first time.
+    value: ${{ steps.run.outputs.new_count }}
+  updated_count:
+    description: Number of events whose tracked fields changed.
+    value: ${{ steps.run.outputs.updated_count }}
+  removed_count:
+    description: Number of events missing from a complete query result.
+    value: ${{ steps.run.outputs.removed_count }}
+  digest:
+    description: Plain-text digest of the changed events, ready for Slack or email.
+    value: ${{ steps.run.outputs.digest }}
+  output_path:
+    description: Path of the written JSON file.
+    value: ${{ steps.run.outputs.output_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify_token }}
+        STUBHUB_CATEGORY: ${{ inputs.category }}
+        STUBHUB_SEARCH_QUERY: ${{ inputs.search_query }}
+        STUBHUB_LOCATION: ${{ inputs.location }}
+        STUBHUB_MAX_ITEMS: ${{ inputs.max_items }}
+        STUBHUB_MAX_PAGES: ${{ inputs.max_pages }}
+        STUBHUB_INCLUDE_SOLD_OUT: ${{ inputs.include_sold_out }}
+        STUBHUB_KEYWORD_FILTER: ${{ inputs.keyword_filter }}
+        STUBHUB_EXCLUDE_KEYWORD: ${{ inputs.exclude_keyword }}
+        STUBHUB_WITHIN_DAYS: ${{ inputs.within_days }}
+        STUBHUB_STATE_FILE: ${{ inputs.state_file }}
+      run: |
+        python3 "${{ github.action_path }}/scripts/run_stubhub_events.py" \
+          --output "${{ inputs.output_path }}" \
+          --state-file "${{ inputs.state_file }}" \
+          --github-output "$GITHUB_OUTPUT"

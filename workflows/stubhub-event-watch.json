@@ -1,0 +1,337 @@
+{
+  "name": "Watch StubHub events with Slack and Google Sheets",
+  "nodes": [
+    {
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -320
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 360,
+        "content": "## Daily StubHub event watch\n\nRuns the [StubHub Event & Ticket Scraper](https://apify.com/benthepythondev/stubhub-scraper) Actor on a schedule, normalizes every returned event, compares it with the previous snapshot, and sends new, updated or removed events to Slack plus Google Sheets rows.\n\n**Who it is for:** event aggregators, ticket resellers, team and venue marketers, and fans watching newly announced shows or schedule changes.\n\n**How it works:** choose a category or search query below, attach an Apify token, run once to seed the snapshot, then activate the schedule. The snapshot lives in n8n workflow static data, so no database is needed.\n\n**Requirements:** an Apify API token and the Header Auth credential named `Authorization: Bearer YOUR_APIFY_TOKEN`. Replace the Slack webhook and Google Sheet placeholders before activating.\n\nCosts come from Apify pay-per-event pricing on the Actor page. On 17 December 2026 the Store page listed the Actor from $2.40 per 1,000 results, and the Free plan charged $0.00005 per run start plus $0.003 per saved event; a 10-event run costs about $0.03. Keep `maxItems` small and pick a category or search query you actually watch."
+      }
+    },
+    {
+      "name": "Configure watch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -130,
+        -290
+      ],
+      "parameters": {
+        "width": 350,
+        "height": 230,
+        "content": "### 1. Configure watch\nEdit **Set watch settings**. Pick a `category` such as `mlb`, `nba`, `concerts` or `theater`, or set `searchQuery` for a team, artist or show. `searchQuery` takes priority over `category`. `location` narrows the query by city or region. `maxItems` (1 to 1000) and `maxPages` (1 to 20) cap each run. `includeSoldOut` keeps sold-out events. `keywordFilter`, `excludeKeyword` and `withinDays` filter rows locally after the Actor returns."
+      }
+    },
+    {
+      "name": "Daily schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -440,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Set watch settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "stub00000001",
+              "name": "category",
+              "value": "mlb",
+              "type": "string"
+            },
+            {
+              "id": "stub00000002",
+              "name": "searchQuery",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "stub00000003",
+              "name": "location",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "stub00000004",
+              "name": "maxItems",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "stub00000005",
+              "name": "maxPages",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "stub00000006",
+              "name": "includeSoldOut",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "stub00000007",
+              "name": "keywordFilter",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "stub00000008",
+              "name": "excludeKeyword",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "stub00000009",
+              "name": "withinDays",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "stub00000010",
+              "name": "slackWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Authorize Apify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -290
+      ],
+      "parameters": {
+        "width": 340,
+        "height": 190,
+        "content": "### 2. Authorize Apify\nCreate an **HTTP Request** credential of type **Header Auth** with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Select it on **Run StubHub Event Scraper**. Never paste a token into the JSON export."
+      }
+    },
+    {
+      "name": "Run StubHub Event Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~stubhub-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ category: String($json.category || '').trim().toLowerCase(), searchQuery: String($json.searchQuery || '').trim(), location: String($json.location || '').trim(), maxItems: Math.max(1, Math.min(1000, Math.trunc(Number($json.maxItems) || 10))), maxPages: Math.max(1, Math.min(20, Math.trunc(Number($json.maxPages) || 1))), includeSoldOut: $json.includeSoldOut === true }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "name": "Detect event changes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        340,
+        -290
+      ],
+      "parameters": {
+        "width": 400,
+        "height": 230,
+        "content": "### 3. Detect event changes\nThe Code node removes the Actor `no_results` marker, cleans each event, applies the local filters and compares it with the stored snapshot. First run reports every returned event as new; later runs report new events, changed dates, times or venues, and events missing from a complete result. Removed events are only reported when the run returned more than 0 rows and fewer than `maxItems` rows, so a capped run or an empty response does not look like a cancellation. Filtered rows stay in the snapshot. If nothing changed it returns no items, so Slack and Sheets are skipped."
+      }
+    },
+    {
+      "name": "Compare event snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Set watch settings').first().json;\nconst input = $input.all().map((item) => item.json);\nconst rows = [];\nfor (const entry of input) {\n  if (Array.isArray(entry)) {\n    for (const row of entry) rows.push(row);\n  } else if (entry && Array.isArray(entry.items)) {\n    for (const row of entry.items) rows.push(row);\n  } else if (entry && Array.isArray(entry.data)) {\n    for (const row of entry.data) rows.push(row);\n  } else if (entry && typeof entry === 'object') {\n    rows.push(entry);\n  }\n}\nconst clean = (value) => value === null || value === undefined ? '' : String(value).trim();\nconst splitFilter = (value) => String(value || '').split(',').map((part) => part.trim().toLowerCase()).filter(Boolean);\nconst pad = (value) => String(value).padStart(2, '0');\nconst category = clean(settings.category).toLowerCase();\nconst searchQuery = clean(settings.searchQuery);\nconst location = clean(settings.location);\nconst activeCategory = category || 'concerts';\nconst watchKey = (searchQuery ? `search:${searchQuery.toLowerCase()}` : `category:${activeCategory.toLowerCase()}`) + `|location:${location.toLowerCase()}`;\nconst rawMax = Number(settings.maxItems);\nconst maxItems = Math.max(1, Math.min(1000, Number.isFinite(rawMax) ? Math.trunc(rawMax) : 10));\nconst keywordFilters = splitFilter(settings.keywordFilter);\nconst excludeFilters = splitFilter(settings.excludeKeyword);\nconst rawWithin = Number(settings.withinDays);\nconst withinDays = Math.max(0, Math.min(3650, Number.isFinite(rawWithin) ? Math.trunc(rawWithin) : 0));\nconst today = new Date().toISOString().slice(0, 10);\nconst endDate = withinDays > 0 ? new Date(Date.parse(`${today}T00:00:00Z`) + withinDays * 86400000).toISOString().slice(0, 10) : '';\nconst isValid = (raw) => raw && typeof raw === 'object' && raw.status !== 'no_results' && (clean(raw.event_name) || clean(raw.title)) && clean(raw.url);\nconst parseUrlDate = (rawUrl) => {\n  try {\n    const parsed = new URL(rawUrl);\n    const match = parsed.pathname.match(/-(\\d{1,2})-(\\d{1,2})-(\\d{4})\\/event\\/\\d+/);\n    if (!match) return '';\n    const month = Number(match[1]);\n    const day = Number(match[2]);\n    const year = Number(match[3]);\n    if (month < 1 || month > 12 || day < 1 || day > 31 || year < 2000 || year > 2100) return '';\n    return `${year}-${pad(month)}-${pad(day)}`;\n  } catch (error) {\n    return '';\n  }\n};\nconst dateFromParts = (dateObj) => {\n  const month = Number(dateObj.month);\n  const day = Number(dateObj.day);\n  const year = Number(dateObj.year);\n  if (!month || !day || month < 1 || month > 12 || day < 1 || day > 31 || !year) return '';\n  return `${year}-${pad(month)}-${pad(day)}`;\n};\nconst cleanName = (value) => clean(value).replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\\s*\\n+/i, '').replace(/\\s+/g, ' ').trim();\nconst canonicalUrl = (rawUrl) => {\n  try {\n    const parsed = new URL(clean(rawUrl));\n    parsed.search = '';\n    parsed.hash = '';\n    return parsed.toString().replace(/\\/$/, '') + '/';\n  } catch (error) {\n    return clean(rawUrl);\n  }\n};\nconst eventIdOf = (canonical, rawUrl) => {\n  const match = canonical.match(/\\/event\\/(\\d+)\\//) || canonical.match(/\\/event\\/(\\d+)$/);\n  if (match) return match[1];\n  const slug = canonical.replace(/^https?:\\/\\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 120);\n  return slug || clean(rawUrl);\n};\nconst normalize = (raw) => {\n  const rawUrl = clean(raw.url);\n  const url = canonicalUrl(rawUrl);\n  const dateObj = raw.date && typeof raw.date === 'object'\n    ? raw.date\n    : { text: raw.date_text, month: raw.month, day: raw.day, year: raw.year, time: raw.time, is_tba: raw.is_tba };\n  const eventDate = parseUrlDate(rawUrl) || parseUrlDate(url) || dateFromParts(dateObj);\n  const dateText = clean(dateObj.text);\n  const timeText = clean(dateObj.time);\n  const isTba = Boolean(dateObj.is_tba) || /\\bTBA\\b/i.test(`${dateText} ${timeText}`);\n  return {\n    event_id: eventIdOf(url, rawUrl),\n    event_name: cleanName(raw.event_name || raw.title),\n    url,\n    event_date: eventDate,\n    date_text: dateText,\n    time: timeText,\n    is_tba: isTba,\n    venue: clean(raw.venue),\n    city: clean(raw.city),\n    state: clean(raw.state),\n    country: clean(raw.country),\n    category: clean(raw.category) || activeCategory,\n    source: clean(raw.source) || 'stubhub',\n    scraped_at: clean(raw.scraped_at),\n    watch_key: watchKey,\n  };\n};\nconst matchesFilters = (row) => {\n  if (keywordFilters.length) {\n    const haystack = `${row.event_name} ${row.venue} ${row.city} ${row.state} ${row.category}`.toLowerCase();\n    if (!keywordFilters.some((token) => haystack.includes(token))) return false;\n  }\n  if (excludeFilters.length) {\n    const haystack = `${row.event_name} ${row.venue} ${row.city} ${row.state}`.toLowerCase();\n    if (excludeFilters.some((token) => haystack.includes(token))) return false;\n  }\n  if (withinDays > 0) {\n    if (!row.event_date) return false;\n    if (row.event_date < today || row.event_date > endDate) return false;\n  }\n  return true;\n};\nconst rawValid = rows.filter(isValid);\nconst rawCount = rawValid.length;\nconst rawIds = new Set();\nconst candidates = [];\nconst seenIds = new Set();\nfor (const raw of rawValid) {\n  const row = normalize(raw);\n  if (!row.event_id) continue;\n  rawIds.add(row.event_id);\n  if (seenIds.has(row.event_id)) continue;\n  if (!matchesFilters(row)) continue;\n  seenIds.add(row.event_id);\n  candidates.push(row);\n}\nif (!candidates.length) return [];\nconst staticData = $getWorkflowStaticData('global');\nconst previous = staticData.stubhubEventsSeen && typeof staticData.stubhubEventsSeen === 'object' && !Array.isArray(staticData.stubhubEventsSeen) ? staticData.stubhubEventsSeen : {};\nconst snapshotFields = ['event_id', 'event_name', 'url', 'event_date', 'date_text', 'time', 'is_tba', 'venue', 'city', 'state', 'country', 'category', 'source', 'scraped_at', 'watch_key'];\nconst trackedFields = ['event_name', 'event_date', 'time', 'is_tba', 'venue', 'city', 'state', 'country'];\nconst fieldValue = (field, row) => field === 'is_tba' ? (Boolean(row[field]) ? 'true' : 'false') : clean(row[field]);\nconst snapshotOf = (row, watchValue) => {\n  const snap = {};\n  for (const field of snapshotFields) snap[field] = field === 'is_tba' ? Boolean(row[field]) : clean(row[field]);\n  snap.watch_key = clean(watchValue) || clean(row.watch_key);\n  snap.first_seen = clean(row.first_seen) || clean(row.scraped_at);\n  snap.last_seen = clean(row.last_seen) || clean(row.scraped_at);\n  return snap;\n};\nconst nextState = { ...previous };\nconst changes = [];\nfor (const row of candidates) {\n  const eventId = row.event_id;\n  const prev = previous[eventId];\n  const scraped = clean(row.scraped_at);\n  if (!prev || typeof prev !== 'object') {\n    changes.push({ ...row, change_type: 'new', changed_fields: [], previous: {}, first_seen: scraped, last_seen: scraped });\n    nextState[eventId] = snapshotOf({ ...row, first_seen: scraped, last_seen: scraped }, watchKey);\n    continue;\n  }\n  const changed = [];\n  const previousValues = {};\n  for (const field of trackedFields) {\n    const before = fieldValue(field, prev);\n    const after = fieldValue(field, row);\n    if (before !== after) {\n      changed.push(field);\n      previousValues[field] = before;\n    }\n  }\n  const firstSeen = clean(prev.first_seen) || scraped;\n  if (!changed.length) {\n    const snap = snapshotOf(prev, clean(prev.watch_key) || watchKey);\n    snap.first_seen = firstSeen;\n    snap.last_seen = scraped;\n    nextState[eventId] = snap;\n    continue;\n  }\n  changes.push({ ...row, change_type: 'updated', changed_fields: changed, previous: previousValues, first_seen: firstSeen, last_seen: scraped });\n  const snap = snapshotOf(row, watchKey);\n  snap.first_seen = firstSeen;\n  snap.last_seen = scraped;\n  nextState[eventId] = snap;\n}\nconst completeSnapshot = rawCount > 0 && rawCount < maxItems;\nif (completeSnapshot) {\n  for (const key of Object.keys(previous)) {\n    if (seenIds.has(key) || rawIds.has(key)) continue;\n    const prev = previous[key];\n    if (!prev || typeof prev !== 'object') continue;\n    const storedWatch = clean(prev.watch_key);\n    if (storedWatch && storedWatch !== watchKey) continue;\n    const snap = snapshotOf(prev, storedWatch || watchKey);\n    changes.push({ ...snap, change_type: 'removed', changed_fields: [], previous: snap, first_seen: clean(prev.first_seen), last_seen: clean(prev.last_seen) });\n    delete nextState[key];\n  }\n}\nstaticData.stubhubEventsSeen = nextState;\nif (!changes.length) return [];\nconst order = { new: 0, updated: 1, removed: 2 };\nchanges.sort((a, b) => (order[a.change_type] - order[b.change_type])\n  || (clean(a.event_date) || '9999-12-31').localeCompare(clean(b.event_date) || '9999-12-31')\n  || a.event_name.toLowerCase().localeCompare(b.event_name.toLowerCase())\n  || a.event_id.localeCompare(b.event_id));\nconst counts = { new: 0, updated: 0, removed: 0 };\nfor (const change of changes) counts[change.change_type] = (counts[change.change_type] || 0) + 1;\nconst parts = [];\nfor (const label of ['new', 'updated', 'removed']) if (counts[label]) parts.push(`${counts[label]} ${label}`);\nconst subject = `StubHub event update: ${parts.join(', ')}`;\nconst lines = changes.map((change, index) => {\n  let status = change.change_type;\n  const changed = change.changed_fields || [];\n  if (status === 'updated' && changed.length) {\n    status = 'updated: ' + changed.map((field) => `${field} ${clean(change.previous[field]) || '(empty)'} -> ${fieldValue(field, change) || '(empty)'}`).join(', ');\n  }\n  const when = [change.event_date || change.date_text || 'date TBA', change.time || (change.is_tba ? 'TBA' : '')].filter(Boolean).join(' ');\n  const where = [change.venue, change.city, change.state, change.country].filter(Boolean).join(', ') || 'location not listed';\n  const meta = [when, where, change.category || 'general', change.event_id].filter(Boolean);\n  const block = [`${index + 1}. ${change.event_name || '?'} (${status})`, meta.join(' | ')];\n  if (change.url) block.push(`Event page: ${change.url}`);\n  return block.join('\\n');\n});\nconst digest = `${subject}\\n\\n${lines.join('\\n\\n')}\\n\\nPowered by https://apify.com/benthepythondev/stubhub-scraper`;\nreturn [{ json: { count: changes.length, new_count: counts.new, updated_count: counts.updated, removed_count: counts.removed, subject, digest, slackWebhookUrl: settings.slackWebhookUrl, watch_key: watchKey, changes } }];"
+      }
+    },
+    {
+      "name": "Send Slack digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.slackWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.subject + '\\n\\n' + $json.digest) }}\n}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "name": "Split event rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        120
+      ],
+      "parameters": {
+        "fieldToSplitOut": "changes",
+        "options": {}
+      }
+    },
+    {
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        940,
+        120
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "StubHub Events"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Deliver the digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        250
+      ],
+      "parameters": {
+        "width": 460,
+        "height": 140,
+        "content": "### 4. Deliver the digest\nReplace the Slack webhook URL in **Set watch settings** and the Google Sheet ID on **Append to Google Sheets**. Both destinations receive the same new, updated or removed events; disable either node if you only need one."
+      }
+    }
+  ],
+  "connections": {
+    "Daily schedule": {
+      "main": [
+        [
+          {
+            "node": "Set watch settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set watch settings": {
+      "main": [
+        [
+          {
+            "node": "Run StubHub Event Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run StubHub Event Scraper": {
+      "main": [
+        [
+          {
+            "node": "Compare event snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare event snapshot": {
+      "main": [
+        [
+          {
+            "node": "Send Slack digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split event rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split event rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "stubhub-event-watch-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
